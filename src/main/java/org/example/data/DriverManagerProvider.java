@@ -6,15 +6,13 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
- * Proporciona conexiones JDBC al servidor MySQL.
+ * Proporciona conexiones JDBC a la base de datos {@code taller_clientes}.
  *
- * <p>Se conecta al servidor sin base de datos concreta, porque el script
- * {@code init.sql} es el que la crea. Las credenciales se leen de las variables
- * de entorno {@code DB_USER} y {@code DB_PASSWORD}.</p>
+ * <p>Las credenciales se leen de las variables de entorno {@code DB_USER} y {@code DB_PASSWORD}.</p>
  */
 public class DriverManagerProvider {
 
-    private static final String URL = "jdbc:mysql://localhost:3307/";
+    private static final String URL = "jdbc:mysql://localhost:3307/taller_clientes";
 
     private final String usuario;
     private final String contrasena;

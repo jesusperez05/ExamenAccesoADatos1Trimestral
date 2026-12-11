@@ -78,7 +78,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 |---|---|---|---|
 | H1 leerClientes ✅ | FicherosService | `leerClientes(Path ruta)` | `List<Cliente>` |
 | H2 generarAgenda ✅ | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `void` |
-| H3 Guardar en BD | HibernateService | `guardarClientes(List<Cliente> clientes)` | `void` |
+| H3 importarCliente ✅ | JdbcService | `importarCliente(List<Cliente> clientes)` | `Integer` (insertados) |
 | H4 Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | H5 Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |
 

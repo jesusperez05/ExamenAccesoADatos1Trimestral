@@ -40,6 +40,10 @@ public class Main {
         System.out.println("\n--- H2 generarAgenda ---");
         generarYMostrarAgenda(ficherosService, fileManager, clientes, LocalDate.parse("2025-03-25"));
         generarYMostrarAgenda(ficherosService, fileManager, clientes, LocalDate.parse("2025-03-05"));
+
+        System.out.println("\n--- H3 importarCliente ---");
+        System.out.println("Primera importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
+        System.out.println("Segunda importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
     }
 
     private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,

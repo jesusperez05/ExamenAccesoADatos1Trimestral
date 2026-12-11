@@ -3,14 +3,19 @@ package org.example.services;
 import lombok.RequiredArgsConstructor;
 import org.example.data.DriverManagerProvider;
 import org.example.data.FileManager;
+import org.example.models.Cita;
+import org.example.models.Cliente;
 
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 /**
- * Ejecuta scripts SQL (por ejemplo {@code init.sql} y {@code data.sql}) mediante JDBC.
+ * Acceso a la base de datos mediante JDBC: ejecución de scripts SQL e importación de clientes.
  */
 @RequiredArgsConstructor
 public class JdbcService {
@@ -35,6 +40,87 @@ public class JdbcService {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Error al ejecutar el script " + script, e);
+        }
+    }
+
+    /**
+     * Importa los clientes a la base de datos junto con sus citas, insertando solo los que
+     * no existían (mismo nombre y misma persona de contacto). Todo se hace en una única
+     * transacción: si algo falla, no se guarda nada.
+     *
+     * @param clientes clientes leídos del JSON.
+     * @return número de clientes insertados.
+     * @throws IllegalStateException si falla el acceso a la base de datos.
+     */
+    public Integer importarCliente(List<Cliente> clientes) {
+        try (Connection conexion = driverManagerProvider.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                Integer insertados = insertarClientesNuevos(conexion, clientes);
+                conexion.commit();
+                return insertados;
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Error al importar los clientes", e);
+        }
+    }
+
+    private Integer insertarClientesNuevos(Connection conexion, List<Cliente> clientes) throws SQLException {
+        int insertados = 0;
+        for (Cliente cliente : clientes) {
+            if (!existeCliente(conexion, cliente)) {
+                Integer clienteId = insertarCliente(conexion, cliente);
+                for (Cita cita : cliente.getCitas()) {
+                    insertarCita(conexion, cita, clienteId);
+                }
+                insertados++;
+            }
+        }
+        return insertados;
+    }
+
+    private Boolean existeCliente(Connection conexion, Cliente cliente) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM cliente WHERE nombre = ? AND persona_contacto = ?";
+        try (PreparedStatement pst = conexion.prepareStatement(sql)) {
+            pst.setString(1, cliente.getNombre());
+            pst.setString(2, cliente.getPersonaContacto());
+            try (ResultSet rs = pst.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    private Integer insertarCliente(Connection conexion, Cliente cliente) throws SQLException {
+        String sql = """
+                INSERT INTO cliente (nombre, tipo, fecha_alta, persona_contacto, telefono_contato)
+                VALUES (?, ?, ?, ?, ?)
+                """;
+        try (PreparedStatement pst = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            pst.setString(1, cliente.getNombre());
+            pst.setString(2, cliente.getTipo());
+            pst.setObject(3, cliente.getFechaAlta());
+            pst.setString(4, cliente.getPersonaContacto());
+            pst.setString(5, cliente.getTelefonoContacto());
+            pst.executeUpdate();
+            try (ResultSet rs = pst.getGeneratedKeys()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    private void insertarCita(Connection conexion, Cita cita, Integer clienteId) throws SQLException {
+        String sql = "INSERT INTO cita (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement pst = conexion.prepareStatement(sql)) {
+            pst.setObject(1, cita.getFecha());
+            pst.setString(2, cita.getMotivo());
+            pst.setBigDecimal(3, cita.getImporte());
+            pst.setInt(4, clienteId);
+            pst.executeUpdate();
         }
     }
 }
