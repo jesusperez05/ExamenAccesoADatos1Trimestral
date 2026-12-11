@@ -1,17 +1,28 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+import org.example.data.DriverManagerProvider;
+import org.example.data.FileManager;
+import org.example.services.JdbcService;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
-        }
+import java.nio.file.Path;
+
+/**
+ * Punto de entrada: prepara la base de datos vacía y prueba las historias en orden.
+ */
+public class Main {
+
+    private static final Path INIT_SQL = Path.of("src/main/resources/init.sql");
+
+    /**
+     * Ejecuta la aplicación.
+     *
+     * @param args argumentos de la línea de comandos (no se usan).
+     */
+    public static void main(String[] args) {
+        FileManager fileManager = new FileManager();
+        JdbcService jdbcService = new JdbcService(new DriverManagerProvider(), fileManager);
+
+        jdbcService.ejecutarScript(INIT_SQL);
+        System.out.println("Base de datos taller_clientes inicializada");
     }
 }

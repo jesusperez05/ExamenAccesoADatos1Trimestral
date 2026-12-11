@@ -1,0 +1,12 @@
+[
+  {
+    "nombre": "Transportes Lara",
+    "tipo": "Empresa",
+    "fechaAlta": "2020-09-01",
+    "personaContacto": "Elena Lara",
+    "telefonoContacto": "600777888",
+    "citas": [
+      { "fecha": "2025-03-25", "motivo": "Revisión de frenos", "importe": 120.00 }
+    ]
+  }
+]
