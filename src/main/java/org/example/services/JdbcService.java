@@ -33,11 +33,12 @@ public class JdbcService {
      */
     public void ejecutarScript(Path script) {
         String[] sentencias = fileManager.leerTexto(script).split(";");
-        try (Connection conexion = driverManagerProvider.obtenerConexion();
-             Statement statement = conexion.createStatement()) {
+        try (Connection conexion = driverManagerProvider.obtenerConexion()) {
             for (String sentencia : sentencias) {
                 if (!sentencia.isBlank()) {
-                    statement.execute(sentencia);
+                    try (PreparedStatement pst = conexion.prepareStatement(sentencia)) {
+                        pst.execute();
+                    }
                 }
             }
         } catch (SQLException e) {
