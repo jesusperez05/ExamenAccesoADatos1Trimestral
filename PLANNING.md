@@ -1,110 +1,110 @@
 # PLANNING.md
 
-> Estado: **propuesta pendiente de confirmación**. Las historias (H1…Hn) y sus métodos son provisionales hasta que el usuario dé su enunciado; se ajustarán nombres y firmas a lo que indique cada historia.
+> Estado: **completado**. H1–H9 implementadas, probadas desde `Main` y commiteadas una a una (Modo B).
 
-## 1. Decisiones y observaciones previas
+## 1. Decisiones
 
-| Tema | Decisión propuesta |
+| Tema | Decisión |
 |---|---|
 | Carpeta de referencia | `C:\Users\JesúsManuelPérezMart\Desktop\Ejercicios` (versiones: Hibernate 7.4.13.Final, MySQL Connector 26.10.0, Lombok 1.18.48, Jackson 3.2.4). |
 | Modo de trabajo | **Modo B**: una historia cada vez; el usuario commitea. |
-| Anexo A: `cliente_id NOT NULL` | Falta el tipo. Se usará `cliente_id INT NOT NULL`. |
+| Anexo A: `cliente_id NOT NULL` | Falta el tipo. Se usa `cliente_id INT NOT NULL`. |
 | Anexo A: `telefono_contato` | Se respeta el nombre de la columna y se mapea con `@Column(name = "telefono_contato")` sobre el atributo `telefonoContacto`. |
-| Anexo B: `clientes.json` | El ejemplo es un único objeto; se asume un **array** de clientes. |
-| `SessionFactoryManager` / `SessionFactoryProvider` / `HibernateUtil` | Se unifica en una sola clase: `org.example.SessionFactoryProvider` (Singleton), como en HelloHibernateG1. |
-| `hibernate.cfg.xml` | En `src/main/resources`. Usuario y contraseña se inyectan desde `DB_USER` / `DB_PASSWORD`; si faltan, `IllegalStateException`. |
-| Scripts SQL | `init.sql`: crea la BD y borra/crea las tablas (BD vacía en cada ejecución). `data.sql`: solo se creará si alguna historia necesita INSERT, ya que los datos llegan de `clientes.json`. Se ejecutan desde `Main` con JDBC. |
+| Anexo B: `clientes.json` | El ejemplo es un único objeto; se usa un **array** de clientes. |
+| SessionFactory | Una sola clase: `org.example.SessionFactoryProvider` (Singleton), como en HelloHibernateG1. No se crea `HibernateUtil`. |
+| Credenciales | `DB_USER` / `DB_PASSWORD` en `SessionFactoryProvider` y `DriverManagerProvider`; si faltan, `IllegalStateException`. |
+| `init.sql` | Crea la BD y borra/crea las tablas: la BD queda vacía en cada ejecución. |
+| `data.sql` | **No se usa**: los datos llegan de `clientes.json` (H1/H3). Insertarlos antes por SQL haría que H3 insertara 0 clientes. |
 | Docker | Contenedor `taller-clientes` (`mysql:latest`, puerto **3307** → 3306) con usuario de aplicación `user` y BD `taller_clientes`; no se usa `root`. |
-| Maven | `mvn` no está en el PATH; se compilará desde IntelliJ (o se añadirá Maven Wrapper si el usuario lo pide). |
+| Tipos | Wrappers (`Integer`) solo en atributos de entidades y en el genérico `Repository<T, ID>`; el resto usa `int` / `boolean`. |
+| JDBC | Siempre `PreparedStatement` (también al ejecutar scripts). |
+| `Main` | Un método `probarHx` por historia, llamados en orden. |
 
-## 2. Estructura propuesta
+## 2. Estructura
 
 ```text
 src/main/java/org/example
 ├── Main
-├── SessionFactoryProvider       (Singleton de SessionFactory)
+├── SessionFactoryProvider
 ├── models
-│   ├── Cliente          (@Entity, @OneToMany(mappedBy = "cliente") List<Cita> citas)
-│   └── Cita             (@Entity, @ManyToOne(fetch = LAZY) Cliente cliente)
+│   ├── Cliente
+│   └── Cita
 ├── data
-│   ├── DriverManagerProvider    (conexiones JDBC para ejecutar scripts)
-│   └── FileManager              (lectura/escritura de ficheros de texto)
+│   ├── DriverManagerProvider
+│   └── FileManager
 ├── repository
-│   ├── Repository<T, ID>        (interfaz)
+│   ├── Repository<T, ID>
 │   ├── ClienteRepository
 │   └── CitaRepository
 └── services
-    ├── FicherosService          (JSON ↔ objetos, agenda .txt)
-    ├── JdbcService              (ejecución de init.sql / data.sql)
-    └── HibernateService         (casos de uso y transacciones)
+    ├── FicherosService
+    ├── JdbcService
+    └── HibernateService
 src/main/resources
 ├── hibernate.cfg.xml
 ├── init.sql
-├── data.sql
 └── clientes.json
 ```
 
-## 3. Dependencias (pom.xml)
+## 3. Métodos
 
-Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`tools.jackson`, ya trae soporte de `java.time`), Lombok 1.18.48.
-
-## 4. Métodos y firmas propuestos
-
-### data
-| Clase | Método | Retorno | Propósito |
-|---|---|---|---|
-| SessionFactoryProvider | `obtenerSessionFactory()` | `SessionFactory` | Devuelve la única instancia; lanza excepción si faltan env vars. |
-| SessionFactoryProvider | `cerrar()` | `void` | Cierra la SessionFactory al terminar. |
-| DriverManagerProvider | `obtenerConexion()` | `Connection` | Conexión JDBC con `DB_USER` / `DB_PASSWORD`. |
-| FileManager | `leerTexto(Path ruta)` | `String` | Lee un fichero completo. |
-| FileManager | `escribirLineas(Path ruta, List<String> lineas)` | `void` | Escribe las líneas en un fichero de texto. |
-
-### repository
-| Clase | Método | Retorno | Propósito |
-|---|---|---|---|
-| Repository<T, ID> | `guardar(T entidad)` ✅ | `T` | `persist` en la sesión actual (implementado en ClienteRepository). |
-| Repository<T, ID> | `buscarPorId(ID id)` ✅ | `Optional<T>` | `find` en la sesión actual (ClienteRepository y CitaRepository). |
-| Repository<T, ID> | `buscarTodos()` | `List<T>` | Consulta HQL de todos. |
-| CitaRepository | `buscarPorFecha(LocalDate fecha)` | `List<Cita>` | Citas de un día (HQL parametrizada). |
-| ClienteRepository | `buscarPorNombre(String nombre)` | `Optional<Cliente>` | Cliente por nombre. |
-
-### models (helpers)
-| Clase | Método | Propósito |
+### Infraestructura
+| Clase | Método | Retorno |
 |---|---|---|
-| Cliente | `agregarCita(Cita cita)` | Añade la cita y asigna `cita.setCliente(this)`. |
+| SessionFactoryProvider | `obtenerSessionFactory()` | `SessionFactory` |
+| SessionFactoryProvider | `cerrar()` | `void` |
+| DriverManagerProvider | `obtenerConexion()` | `Connection` |
+| FileManager | `leerTexto(Path ruta)` | `String` |
+| FileManager | `escribirLineas(Path ruta, List<String> lineas)` | `void` |
+| JdbcService | `ejecutarScript(Path script)` | `void` |
+| Cliente | `agregarCita(Cita cita)` | `void` |
 
-### services (provisional, se ajustará a las historias)
+### Repositorios
+| Clase | Método | Retorno |
+|---|---|---|
+| Repository<T, ID> | `guardar(T entidad)` | `T` |
+| Repository<T, ID> | `buscarPorId(ID id)` | `Optional<T>` |
+| ClienteRepository | `buscarConCitas(int id)` | `Optional<Cliente>` |
+| CitaRepository | `buscarConImporteMayorQue(BigDecimal importe)` | `List<Cita>` |
+
+### Historias
 | Historia | Clase | Método | Retorno |
 |---|---|---|---|
-| H1 leerClientes ✅ | FicherosService | `leerClientes(Path ruta)` | `List<Cliente>` |
-| H2 generarAgenda ✅ | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `void` |
-| H3 importarCliente ✅ | JdbcService | `importarCliente(List<Cliente> clientes)` | `int` (insertados) |
-| H4 registrarCita ✅ | JdbcService | `registrarCita(int clienteId, Cita cita)` | `boolean` (false si el cliente no existe) |
-| H5 facturacionPorCliente ✅ | JdbcService | `facturacionPorCliente()` | `List<String>` (una línea por cliente) |
-| H6 guardarClienteConCitas ✅ | HibernateService | `guardarClienteConCitas(Cliente cliente)` | `Cliente` |
-| H7 buscarFichaCompleta ✅ | HibernateService | `buscarFichaCompleta(int clienteId)` | `Optional<Cliente>` (con citas, vía `ClienteRepository.buscarConCitas`) |
-| H8 moverCita ✅ | HibernateService | `moverCita(int citaId, int clienteDestinoId)` | `boolean` (false si no existe la cita o el destino) |
-| H9 citasCaras ✅ | HibernateService | `citasCaras(BigDecimal importeMinimo)` | `List<Cita>` (vía `CitaRepository.buscarConImporteMayorQue`) |
-| (provisional) Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
-| (provisional) Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |
+| H1 | FicherosService | `leerClientes(Path ruta)` | `List<Cliente>` |
+| H2 | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `void` |
+| H3 | JdbcService | `importarCliente(List<Cliente> clientes)` | `int` (insertados) |
+| H4 | JdbcService | `registrarCita(int clienteId, Cita cita)` | `boolean` |
+| H5 | JdbcService | `facturacionPorCliente()` | `List<String>` |
+| H6 | HibernateService | `guardarClienteConCitas(Cliente cliente)` | `Cliente` |
+| H7 | HibernateService | `buscarFichaCompleta(int clienteId)` | `Optional<Cliente>` |
+| H8 | HibernateService | `moverCita(int citaId, int clienteDestinoId)` | `boolean` |
+| H9 | HibernateService | `citasCaras(BigDecimal importeMinimo)` | `List<Cita>` |
 
-Infraestructura de BD: `JdbcService.ejecutarScript(Path script)` → `void`.
+## 4. Commits
 
-## 5. Orden y commits previstos
-
-Formato de commit:
+Formato:
 
 ```
 H1 leerClientes
+
  - Se hizo esto
  - Se hizo otra cosa
 ```
 
-| Fase | Contenido | Título del commit |
-|---|---|---|
-| 0 | `.gitignore` (añadir `.idea/`, `.env`), `AGENTS.md`, `PLANNING.md` | `Documentación inicial y .gitignore` |
-| 1 | `pom.xml`, `hibernate.cfg.xml`, `SessionFactoryProvider`, `DriverManagerProvider`, `FileManager`, `init.sql`, `clientes.json`, `JdbcService`, `Main` | `Estructura inicial del proyecto Maven y configuración` |
-| 2 | Entidades `Cliente`, `Cita` (1:N bidireccional) | `Entidades Cliente y Cita` |
-| 3 | `Repository`, `ClienteRepository`, `CitaRepository` | `Repositorios de Cliente y Cita` |
-| H1…Hn | Una historia por commit, probada desde `Main` | `Hx <nombreMetodo>` |
-| Final | `README.md` detallado | `README del proyecto` |
+1. Documentación inicial y .gitignore
+2. Estructura inicial del proyecto Maven y configuración
+3. Entidades Cliente y Cita
+4. H1 leerClientes
+5. H2 generarAgenda
+6. H3 importarCliente
+7. H4 registrarCita
+8. H5 facturacionPorCliente
+9. Repository y ClienteRepository
+10. H6 guardarClienteConCitas
+11. H7 buscarFichaCompleta
+12. H8 moverCita
+13. H9 citasCaras
+14. Fix ejecutarScript con PreparedStatement
+15. Refactor tipos primitivos fuera de los atributos
+16. Refactor Main con un método de prueba por historia
+17. Documentación final: README y PLANNING
