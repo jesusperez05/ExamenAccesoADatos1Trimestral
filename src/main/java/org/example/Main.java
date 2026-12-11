@@ -120,7 +120,7 @@ public class Main {
         }
     }
 
-    private static void mostrarFichaCompleta(HibernateService hibernateService, Integer clienteId) {
+    private static void mostrarFichaCompleta(HibernateService hibernateService, int clienteId) {
         Optional<Cliente> ficha = hibernateService.buscarFichaCompleta(clienteId);
         if (ficha.isPresent()) {
             Cliente cliente = ficha.get();

@@ -43,7 +43,7 @@ public class ClienteRepository implements Repository<Cliente, Integer> {
      * @param id id del cliente.
      * @return el cliente con sus citas, o vacío si no existe.
      */
-    public Optional<Cliente> buscarConCitas(Integer id) {
+    public Optional<Cliente> buscarConCitas(int id) {
         return sessionFactory.getCurrentSession()
                 .createSelectionQuery("SELECT c FROM Cliente c LEFT JOIN FETCH c.citas WHERE c.id = :id", Cliente.class)
                 .setParameter("id", id)

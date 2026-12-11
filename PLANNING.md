@@ -78,12 +78,12 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 |---|---|---|---|
 | H1 leerClientes ✅ | FicherosService | `leerClientes(Path ruta)` | `List<Cliente>` |
 | H2 generarAgenda ✅ | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `void` |
-| H3 importarCliente ✅ | JdbcService | `importarCliente(List<Cliente> clientes)` | `Integer` (insertados) |
-| H4 registrarCita ✅ | JdbcService | `registrarCita(Integer clienteId, Cita cita)` | `Boolean` (false si el cliente no existe) |
+| H3 importarCliente ✅ | JdbcService | `importarCliente(List<Cliente> clientes)` | `int` (insertados) |
+| H4 registrarCita ✅ | JdbcService | `registrarCita(int clienteId, Cita cita)` | `boolean` (false si el cliente no existe) |
 | H5 facturacionPorCliente ✅ | JdbcService | `facturacionPorCliente()` | `List<String>` (una línea por cliente) |
 | H6 guardarClienteConCitas ✅ | HibernateService | `guardarClienteConCitas(Cliente cliente)` | `Cliente` |
-| H7 buscarFichaCompleta ✅ | HibernateService | `buscarFichaCompleta(Integer clienteId)` | `Optional<Cliente>` (con citas, vía `ClienteRepository.buscarConCitas`) |
-| H8 moverCita ✅ | HibernateService | `moverCita(Integer citaId, Integer clienteDestinoId)` | `Boolean` (false si no existe la cita o el destino) |
+| H7 buscarFichaCompleta ✅ | HibernateService | `buscarFichaCompleta(int clienteId)` | `Optional<Cliente>` (con citas, vía `ClienteRepository.buscarConCitas`) |
+| H8 moverCita ✅ | HibernateService | `moverCita(int citaId, int clienteDestinoId)` | `boolean` (false si no existe la cita o el destino) |
 | H9 citasCaras ✅ | HibernateService | `citasCaras(BigDecimal importeMinimo)` | `List<Cita>` (vía `CitaRepository.buscarConImporteMayorQue`) |
 | (provisional) Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | (provisional) Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |

@@ -55,11 +55,11 @@ public class JdbcService {
      * @return número de clientes insertados.
      * @throws IllegalStateException si falla el acceso a la base de datos.
      */
-    public Integer importarCliente(List<Cliente> clientes) {
+    public int importarCliente(List<Cliente> clientes) {
         try (Connection conexion = driverManagerProvider.obtenerConexion()) {
             conexion.setAutoCommit(false);
             try {
-                Integer insertados = insertarClientesNuevos(conexion, clientes);
+                int insertados = insertarClientesNuevos(conexion, clientes);
                 conexion.commit();
                 return insertados;
             } catch (SQLException e) {
@@ -80,11 +80,11 @@ public class JdbcService {
      * @return {@code true} si se registró; {@code false} si el cliente no existe.
      * @throws IllegalStateException si falla el acceso a la base de datos.
      */
-    public Boolean registrarCita(Integer clienteId, Cita cita) {
+    public boolean registrarCita(int clienteId, Cita cita) {
         try (Connection conexion = driverManagerProvider.obtenerConexion()) {
             conexion.setAutoCommit(false);
             try {
-                Boolean clienteExiste = actualizarUltimaCita(conexion, clienteId, cita.getFecha()) > 0;
+                boolean clienteExiste = actualizarUltimaCita(conexion, clienteId, cita.getFecha()) > 0;
                 if (clienteExiste) {
                     insertarCita(conexion, cita, clienteId);
                     conexion.commit();
@@ -127,7 +127,7 @@ public class JdbcService {
         return lineas;
     }
 
-    private Integer actualizarUltimaCita(Connection conexion, Integer clienteId, LocalDate fecha) throws SQLException {
+    private int actualizarUltimaCita(Connection conexion, int clienteId, LocalDate fecha) throws SQLException {
         String sql = "UPDATE cliente SET ultima_cita = ? WHERE id = ?";
         try (PreparedStatement pst = conexion.prepareStatement(sql)) {
             pst.setObject(1, fecha);
@@ -136,11 +136,11 @@ public class JdbcService {
         }
     }
 
-    private Integer insertarClientesNuevos(Connection conexion, List<Cliente> clientes) throws SQLException {
+    private int insertarClientesNuevos(Connection conexion, List<Cliente> clientes) throws SQLException {
         int insertados = 0;
         for (Cliente cliente : clientes) {
             if (!existeCliente(conexion, cliente)) {
-                Integer clienteId = insertarCliente(conexion, cliente);
+                int clienteId = insertarCliente(conexion, cliente);
                 for (Cita cita : cliente.getCitas()) {
                     insertarCita(conexion, cita, clienteId);
                 }
@@ -150,7 +150,7 @@ public class JdbcService {
         return insertados;
     }
 
-    private Boolean existeCliente(Connection conexion, Cliente cliente) throws SQLException {
+    private boolean existeCliente(Connection conexion, Cliente cliente) throws SQLException {
         String sql = "SELECT COUNT(*) FROM cliente WHERE nombre = ? AND persona_contacto = ?";
         try (PreparedStatement pst = conexion.prepareStatement(sql)) {
             pst.setString(1, cliente.getNombre());
@@ -162,7 +162,7 @@ public class JdbcService {
         }
     }
 
-    private Integer insertarCliente(Connection conexion, Cliente cliente) throws SQLException {
+    private int insertarCliente(Connection conexion, Cliente cliente) throws SQLException {
         String sql = """
                 INSERT INTO cliente (nombre, tipo, fecha_alta, persona_contacto, telefono_contato)
                 VALUES (?, ?, ?, ?, ?)
@@ -181,7 +181,7 @@ public class JdbcService {
         }
     }
 
-    private void insertarCita(Connection conexion, Cita cita, Integer clienteId) throws SQLException {
+    private void insertarCita(Connection conexion, Cita cita, int clienteId) throws SQLException {
         String sql = "INSERT INTO cita (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
         try (PreparedStatement pst = conexion.prepareStatement(sql)) {
             pst.setObject(1, cita.getFecha());

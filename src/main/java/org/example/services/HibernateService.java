@@ -46,7 +46,7 @@ public class HibernateService {
      * @param clienteId id del cliente.
      * @return el cliente con sus citas, o vacío si no existe.
      */
-    public Optional<Cliente> buscarFichaCompleta(Integer clienteId) {
+    public Optional<Cliente> buscarFichaCompleta(int clienteId) {
         Transaction transaccion = sessionFactory.getCurrentSession().beginTransaction();
         try {
             Optional<Cliente> cliente = clienteRepository.buscarConCitas(clienteId);
@@ -65,12 +65,12 @@ public class HibernateService {
      * @param clienteDestinoId id del cliente que recibe la cita.
      * @return {@code true} si se movió; {@code false} si no existe la cita o el cliente destino.
      */
-    public Boolean moverCita(Integer citaId, Integer clienteDestinoId) {
+    public boolean moverCita(int citaId, int clienteDestinoId) {
         Transaction transaccion = sessionFactory.getCurrentSession().beginTransaction();
         try {
             Optional<Cita> cita = citaRepository.buscarPorId(citaId);
             Optional<Cliente> clienteDestino = clienteRepository.buscarPorId(clienteDestinoId);
-            Boolean existenAmbos = cita.isPresent() && clienteDestino.isPresent();
+            boolean existenAmbos = cita.isPresent() && clienteDestino.isPresent();
             if (existenAmbos) {
                 Cita citaAMover = cita.get();
                 citaAMover.getCliente().getCitas().remove(citaAMover);
