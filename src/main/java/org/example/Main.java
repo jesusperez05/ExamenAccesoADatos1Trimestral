@@ -39,105 +39,117 @@ public class Main {
         jdbcService.ejecutarScript(INIT_SQL);
         System.out.println("Base de datos taller_clientes inicializada");
 
-        System.out.println("\n--- H1 leerClientes ---");
-        List<Cliente> clientes = ficherosService.leerClientes(CLIENTES_JSON);
-        clientes.forEach(cliente -> System.out.println(cliente + " -> citas: " + cliente.getCitas()));
-        System.out.println("Clientes leídos: " + clientes.size());
-
-        System.out.println("\n--- H2 generarAgenda ---");
-        generarYMostrarAgenda(ficherosService, fileManager, clientes, LocalDate.parse("2025-03-25"));
-        generarYMostrarAgenda(ficherosService, fileManager, clientes, LocalDate.parse("2025-03-05"));
-
-        System.out.println("\n--- H3 importarCliente ---");
-        System.out.println("Primera importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
-        System.out.println("Segunda importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
-
-        System.out.println("\n--- H4 registrarCita ---");
-        Cita citaClienteExistente = Cita.builder()
-                .fecha(LocalDate.parse("2025-04-10"))
-                .motivo("Cambio de aceite")
-                .importe(new BigDecimal("60.00"))
-                .build();
-        Cita citaClienteInexistente = Cita.builder()
-                .fecha(LocalDate.parse("2025-04-11"))
-                .motivo("Cambio de ruedas")
-                .importe(new BigDecimal("200.00"))
-                .build();
-        System.out.println("Cita para el cliente 1 registrada: " + jdbcService.registrarCita(1, citaClienteExistente));
-        System.out.println("Cita para el cliente 99 registrada: " + jdbcService.registrarCita(99, citaClienteInexistente));
-
-        System.out.println("\n--- H5 facturacionPorCliente ---");
-        for (String linea : jdbcService.facturacionPorCliente()) {
-            System.out.println(linea);
-        }
+        List<Cliente> clientes = probarH1(ficherosService);
+        probarH2(ficherosService, fileManager, clientes);
+        probarH3(jdbcService, clientes);
+        probarH4(jdbcService);
+        probarH5(jdbcService);
 
         SessionFactory sessionFactory = SessionFactoryProvider.obtenerSessionFactory();
         HibernateService hibernateService = new HibernateService(sessionFactory,
                 new ClienteRepository(sessionFactory), new CitaRepository(sessionFactory));
 
+        probarH6(hibernateService);
+        probarH7(hibernateService);
+        probarH8(hibernateService);
+        probarH9(hibernateService);
+
+        SessionFactoryProvider.cerrar();
+    }
+
+    private static List<Cliente> probarH1(FicherosService ficherosService) {
+        System.out.println("\n--- H1 leerClientes ---");
+        List<Cliente> clientes = ficherosService.leerClientes(CLIENTES_JSON);
+        for (Cliente cliente : clientes) {
+            System.out.println(cliente + " -> citas: " + cliente.getCitas());
+        }
+        System.out.println("Clientes leídos: " + clientes.size());
+        return clientes;
+    }
+
+    private static void probarH2(FicherosService ficherosService, FileManager fileManager, List<Cliente> clientes) {
+        System.out.println("\n--- H2 generarAgenda ---");
+        Path agendaConCitas = Path.of("agenda_2025-03-25.txt");
+        Path agendaSinCitas = Path.of("agenda_2025-03-05.txt");
+        ficherosService.generarAgenda(clientes, LocalDate.parse("2025-03-25"), agendaConCitas);
+        ficherosService.generarAgenda(clientes, LocalDate.parse("2025-03-05"), agendaSinCitas);
+        System.out.println(fileManager.leerTexto(agendaConCitas));
+        System.out.println(fileManager.leerTexto(agendaSinCitas));
+    }
+
+    private static void probarH3(JdbcService jdbcService, List<Cliente> clientes) {
+        System.out.println("\n--- H3 importarCliente ---");
+        System.out.println("Primera importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
+        System.out.println("Segunda importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
+    }
+
+    private static void probarH4(JdbcService jdbcService) {
+        System.out.println("\n--- H4 registrarCita ---");
+        Cita cita = Cita.builder()
+                .fecha(LocalDate.parse("2025-04-10"))
+                .motivo("Cambio de aceite")
+                .importe(new BigDecimal("60.00"))
+                .build();
+        System.out.println("Cita para el cliente 1 registrada: " + jdbcService.registrarCita(1, cita));
+        System.out.println("Cita para el cliente 99 registrada: " + jdbcService.registrarCita(99, cita));
+    }
+
+    private static void probarH5(JdbcService jdbcService) {
+        System.out.println("\n--- H5 facturacionPorCliente ---");
+        for (String linea : jdbcService.facturacionPorCliente()) {
+            System.out.println(linea);
+        }
+    }
+
+    private static void probarH6(HibernateService hibernateService) {
         System.out.println("\n--- H6 guardarClienteConCitas ---");
-        Cliente clienteNuevo = Cliente.builder()
+        Cliente cliente = Cliente.builder()
                 .nombre("Hermanos Pardo")
                 .tipo("Empresa")
                 .fechaAlta(LocalDate.parse("2025-03-01"))
                 .personaContacto("Luis Pardo")
                 .build();
-        clienteNuevo.agregarCita(Cita.builder()
+        cliente.agregarCita(Cita.builder()
                 .fecha(LocalDate.parse("2025-03-05"))
                 .motivo("Cambio de aceite")
                 .importe(new BigDecimal("45.00"))
                 .build());
-        Cliente clienteGuardado = hibernateService.guardarClienteConCitas(clienteNuevo);
-        System.out.println("Cliente guardado: " + clienteGuardado);
-        System.out.println("Citas guardadas: " + clienteGuardado.getCitas());
+        Cliente guardado = hibernateService.guardarClienteConCitas(cliente);
+        System.out.println("Cliente guardado: " + guardado);
+        System.out.println("Citas guardadas: " + guardado.getCitas());
+    }
 
+    private static void probarH7(HibernateService hibernateService) {
         System.out.println("\n--- H7 buscarFichaCompleta ---");
-        mostrarFichaCompleta(hibernateService, 1);
-        mostrarFichaCompleta(hibernateService, 99);
-
-        System.out.println("\n--- H8 moverCita ---");
-        System.out.println("Cita 2 movida al cliente 2: " + hibernateService.moverCita(2, 2));
-        mostrarFichaCompleta(hibernateService, 1);
-        mostrarFichaCompleta(hibernateService, 2);
-        System.out.println("Cita 99 movida al cliente 2: " + hibernateService.moverCita(99, 2));
-
-        System.out.println("\n--- H9 citasCaras ---");
-        mostrarCitasCaras(hibernateService, new BigDecimal("50"));
-        mostrarCitasCaras(hibernateService, new BigDecimal("500"));
-
-        SessionFactoryProvider.cerrar();
-    }
-
-    private static void mostrarCitasCaras(HibernateService hibernateService, BigDecimal importeMinimo) {
-        List<Cita> citas = hibernateService.citasCaras(importeMinimo);
-        System.out.println("Citas por encima de " + importeMinimo + " €:");
-        if (citas.isEmpty()) {
-            System.out.println("  No hay citas por encima de " + importeMinimo + " €");
-        }
-        for (Cita cita : citas) {
-            System.out.println("  " + cita.getFecha() + " - " + cita.getMotivo() + " - " + cita.getImporte() + " € - "
-                    + cita.getCliente().getNombre() + " (" + cita.getCliente().getPersonaContacto() + ")");
-        }
-    }
-
-    private static void mostrarFichaCompleta(HibernateService hibernateService, int clienteId) {
-        Optional<Cliente> ficha = hibernateService.buscarFichaCompleta(clienteId);
+        Optional<Cliente> ficha = hibernateService.buscarFichaCompleta(1);
         if (ficha.isPresent()) {
-            Cliente cliente = ficha.get();
-            System.out.println("Ficha: " + cliente);
-            for (Cita cita : cliente.getCitas()) {
+            System.out.println("Ficha: " + ficha.get());
+            for (Cita cita : ficha.get().getCitas()) {
                 System.out.println("  " + cita);
             }
-        } else {
-            System.out.println("No existe el cliente " + clienteId);
         }
+        System.out.println("¿Existe el cliente 99? " + hibernateService.buscarFichaCompleta(99).isPresent());
     }
 
-    private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,
-                                              List<Cliente> clientes, LocalDate fecha) {
-        Path destino = Path.of("agenda_" + fecha + ".txt");
-        ficherosService.generarAgenda(clientes, fecha, destino);
-        System.out.println("Generado " + destino + ":");
-        System.out.println(fileManager.leerTexto(destino));
+    private static void probarH8(HibernateService hibernateService) {
+        System.out.println("\n--- H8 moverCita ---");
+        System.out.println("Cita 2 movida al cliente 2: " + hibernateService.moverCita(2, 2));
+        Optional<Cliente> origen = hibernateService.buscarFichaCompleta(1);
+        Optional<Cliente> destino = hibernateService.buscarFichaCompleta(2);
+        if (origen.isPresent() && destino.isPresent()) {
+            System.out.println("Citas del cliente 1: " + origen.get().getCitas());
+            System.out.println("Citas del cliente 2: " + destino.get().getCitas());
+        }
+        System.out.println("Cita 99 movida al cliente 2: " + hibernateService.moverCita(99, 2));
+    }
+
+    private static void probarH9(HibernateService hibernateService) {
+        System.out.println("\n--- H9 citasCaras ---");
+        List<Cita> citas = hibernateService.citasCaras(new BigDecimal("50"));
+        for (Cita cita : citas) {
+            System.out.println(cita.getFecha() + " - " + cita.getMotivo() + " - " + cita.getImporte() + " € - "
+                    + cita.getCliente().getNombre() + " (" + cita.getCliente().getPersonaContacto() + ")");
+        }
+        System.out.println("Citas por encima de 500 €: " + hibernateService.citasCaras(new BigDecimal("500")).size());
     }
 }
