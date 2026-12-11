@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Punto de entrada: prepara la base de datos vacía y prueba las historias en orden.
@@ -88,7 +89,24 @@ public class Main {
         System.out.println("Cliente guardado: " + clienteGuardado);
         System.out.println("Citas guardadas: " + clienteGuardado.getCitas());
 
+        System.out.println("\n--- H7 buscarFichaCompleta ---");
+        mostrarFichaCompleta(hibernateService, 1);
+        mostrarFichaCompleta(hibernateService, 99);
+
         SessionFactoryProvider.cerrar();
+    }
+
+    private static void mostrarFichaCompleta(HibernateService hibernateService, Integer clienteId) {
+        Optional<Cliente> ficha = hibernateService.buscarFichaCompleta(clienteId);
+        if (ficha.isPresent()) {
+            Cliente cliente = ficha.get();
+            System.out.println("Ficha: " + cliente);
+            for (Cita cita : cliente.getCitas()) {
+                System.out.println("  " + cita);
+            }
+        } else {
+            System.out.println("No existe el cliente " + clienteId);
+        }
     }
 
     private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,

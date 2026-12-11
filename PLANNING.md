@@ -82,6 +82,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | H4 registrarCita ✅ | JdbcService | `registrarCita(Integer clienteId, Cita cita)` | `Boolean` (false si el cliente no existe) |
 | H5 facturacionPorCliente ✅ | JdbcService | `facturacionPorCliente()` | `List<String>` (una línea por cliente) |
 | H6 guardarClienteConCitas ✅ | HibernateService | `guardarClienteConCitas(Cliente cliente)` | `Cliente` |
+| H7 buscarFichaCompleta ✅ | HibernateService | `buscarFichaCompleta(Integer clienteId)` | `Optional<Cliente>` (con citas, vía `ClienteRepository.buscarConCitas`) |
 | (provisional) Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | (provisional) Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |
 

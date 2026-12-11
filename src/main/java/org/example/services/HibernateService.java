@@ -6,6 +6,8 @@ import org.example.repository.ClienteRepository;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.util.Optional;
+
 /**
  * Casos de uso con Hibernate. Es el único responsable de abrir, confirmar o cancelar las transacciones.
  */
@@ -27,6 +29,24 @@ public class HibernateService {
             Cliente guardado = clienteRepository.guardar(cliente);
             transaccion.commit();
             return guardado;
+        } catch (RuntimeException e) {
+            transaccion.rollback();
+            throw e;
+        }
+    }
+
+    /**
+     * Busca la ficha completa de un cliente: sus datos y todas sus citas.
+     *
+     * @param clienteId id del cliente.
+     * @return el cliente con sus citas, o vacío si no existe.
+     */
+    public Optional<Cliente> buscarFichaCompleta(Integer clienteId) {
+        Transaction transaccion = sessionFactory.getCurrentSession().beginTransaction();
+        try {
+            Optional<Cliente> cliente = clienteRepository.buscarConCitas(clienteId);
+            transaccion.commit();
+            return cliente;
         } catch (RuntimeException e) {
             transaccion.rollback();
             throw e;

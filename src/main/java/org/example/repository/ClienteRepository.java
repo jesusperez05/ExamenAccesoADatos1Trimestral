@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.example.models.Cliente;
 import org.hibernate.SessionFactory;
 
+import java.util.Optional;
+
 /**
  * Repositorio de clientes con Hibernate. Usa la sesión actual del hilo y no gestiona transacciones.
  */
@@ -22,5 +24,18 @@ public class ClienteRepository implements Repository<Cliente, Integer> {
     public Cliente guardar(Cliente cliente) {
         sessionFactory.getCurrentSession().persist(cliente);
         return cliente;
+    }
+
+    /**
+     * Busca un cliente por su id cargando también todas sus citas.
+     *
+     * @param id id del cliente.
+     * @return el cliente con sus citas, o vacío si no existe.
+     */
+    public Optional<Cliente> buscarConCitas(Integer id) {
+        return sessionFactory.getCurrentSession()
+                .createSelectionQuery("SELECT c FROM Cliente c LEFT JOIN FETCH c.citas WHERE c.id = :id", Cliente.class)
+                .setParameter("id", id)
+                .uniqueResultOptional();
     }
 }
