@@ -54,10 +54,10 @@ MySQL queda accesible en `localhost:3307`.
 
 Las credenciales **no** están en el código ni en `hibernate.cfg.xml`. Se leen de:
 
-| Variable | Valor |
+| Variable
 |---|---|
-| `DB_USER` | `user` |
-| `DB_PASSWORD` | `pwd` |
+| `DB_USER`
+| `DB_PASSWORD`
 
 En IntelliJ: **Run → Edit Configurations → Main → Environment variables** → `DB_USER=user;DB_PASSWORD=pwd`.
 
