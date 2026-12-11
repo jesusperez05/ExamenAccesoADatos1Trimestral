@@ -8,6 +8,8 @@ import org.example.repository.ClienteRepository;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -78,6 +80,25 @@ public class HibernateService {
                 transaccion.rollback();
             }
             return existenAmbos;
+        } catch (RuntimeException e) {
+            transaccion.rollback();
+            throw e;
+        }
+    }
+
+    /**
+     * Lista las citas cuyo importe supera el indicado, ordenadas de mayor a menor importe,
+     * con su cliente cargado para poder mostrar su nombre y su persona de contacto.
+     *
+     * @param importeMinimo importe que deben superar las citas.
+     * @return citas encontradas; vacía si no hay ninguna.
+     */
+    public List<Cita> citasCaras(BigDecimal importeMinimo) {
+        Transaction transaccion = sessionFactory.getCurrentSession().beginTransaction();
+        try {
+            List<Cita> citas = citaRepository.buscarConImporteMayorQue(importeMinimo);
+            transaccion.commit();
+            return citas;
         } catch (RuntimeException e) {
             transaccion.rollback();
             throw e;

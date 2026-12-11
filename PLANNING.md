@@ -84,6 +84,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | H6 guardarClienteConCitas ✅ | HibernateService | `guardarClienteConCitas(Cliente cliente)` | `Cliente` |
 | H7 buscarFichaCompleta ✅ | HibernateService | `buscarFichaCompleta(Integer clienteId)` | `Optional<Cliente>` (con citas, vía `ClienteRepository.buscarConCitas`) |
 | H8 moverCita ✅ | HibernateService | `moverCita(Integer citaId, Integer clienteDestinoId)` | `Boolean` (false si no existe la cita o el destino) |
+| H9 citasCaras ✅ | HibernateService | `citasCaras(BigDecimal importeMinimo)` | `List<Cita>` (vía `CitaRepository.buscarConImporteMayorQue`) |
 | (provisional) Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | (provisional) Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |
 

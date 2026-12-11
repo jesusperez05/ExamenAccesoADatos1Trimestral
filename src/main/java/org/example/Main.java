@@ -101,7 +101,23 @@ public class Main {
         mostrarFichaCompleta(hibernateService, 2);
         System.out.println("Cita 99 movida al cliente 2: " + hibernateService.moverCita(99, 2));
 
+        System.out.println("\n--- H9 citasCaras ---");
+        mostrarCitasCaras(hibernateService, new BigDecimal("50"));
+        mostrarCitasCaras(hibernateService, new BigDecimal("500"));
+
         SessionFactoryProvider.cerrar();
+    }
+
+    private static void mostrarCitasCaras(HibernateService hibernateService, BigDecimal importeMinimo) {
+        List<Cita> citas = hibernateService.citasCaras(importeMinimo);
+        System.out.println("Citas por encima de " + importeMinimo + " €:");
+        if (citas.isEmpty()) {
+            System.out.println("  No hay citas por encima de " + importeMinimo + " €");
+        }
+        for (Cita cita : citas) {
+            System.out.println("  " + cita.getFecha() + " - " + cita.getMotivo() + " - " + cita.getImporte() + " € - "
+                    + cita.getCliente().getNombre() + " (" + cita.getCliente().getPersonaContacto() + ")");
+        }
     }
 
     private static void mostrarFichaCompleta(HibernateService hibernateService, Integer clienteId) {
