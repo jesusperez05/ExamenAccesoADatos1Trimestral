@@ -72,12 +72,11 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | Clase | Método | Propósito |
 |---|---|---|
 | Cliente | `agregarCita(Cita cita)` | Añade la cita y asigna `cita.setCliente(this)`. |
-| Cliente | `eliminarCita(Cita cita)` | Quita la cita y desvincula el cliente. |
 
 ### services (provisional, se ajustará a las historias)
 | Historia | Clase | Método | Retorno |
 |---|---|---|---|
-| H1 Cargar JSON | FicherosService | `cargarClientes(Path ruta)` | `List<Cliente>` |
+| H1 leerClientes ✅ | FicherosService | `leerClientes(Path ruta)` | `List<Cliente>` |
 | H2 Agenda del día | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `Integer` (nº de citas) |
 | H3 Guardar en BD | HibernateService | `guardarClientes(List<Cliente> clientes)` | `void` |
 | H4 Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
