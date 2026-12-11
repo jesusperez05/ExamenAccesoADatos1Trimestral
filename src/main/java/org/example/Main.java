@@ -4,8 +4,11 @@ import org.example.data.DriverManagerProvider;
 import org.example.data.FileManager;
 import org.example.models.Cita;
 import org.example.models.Cliente;
+import org.example.repository.ClienteRepository;
 import org.example.services.FicherosService;
+import org.example.services.HibernateService;
 import org.example.services.JdbcService;
+import org.hibernate.SessionFactory;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
@@ -65,6 +68,27 @@ public class Main {
         for (String linea : jdbcService.facturacionPorCliente()) {
             System.out.println(linea);
         }
+
+        SessionFactory sessionFactory = SessionFactoryProvider.obtenerSessionFactory();
+        HibernateService hibernateService = new HibernateService(sessionFactory, new ClienteRepository(sessionFactory));
+
+        System.out.println("\n--- H6 guardarClienteConCitas ---");
+        Cliente clienteNuevo = Cliente.builder()
+                .nombre("Hermanos Pardo")
+                .tipo("Empresa")
+                .fechaAlta(LocalDate.parse("2025-03-01"))
+                .personaContacto("Luis Pardo")
+                .build();
+        clienteNuevo.agregarCita(Cita.builder()
+                .fecha(LocalDate.parse("2025-03-05"))
+                .motivo("Cambio de aceite")
+                .importe(new BigDecimal("45.00"))
+                .build());
+        Cliente clienteGuardado = hibernateService.guardarClienteConCitas(clienteNuevo);
+        System.out.println("Cliente guardado: " + clienteGuardado);
+        System.out.println("Citas guardadas: " + clienteGuardado.getCitas());
+
+        SessionFactoryProvider.cerrar();
     }
 
     private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,

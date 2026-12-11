@@ -62,7 +62,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 ### repository
 | Clase | Método | Retorno | Propósito |
 |---|---|---|---|
-| Repository<T, ID> | `guardar(T entidad)` | `T` | `persist` en la sesión actual. |
+| Repository<T, ID> | `guardar(T entidad)` ✅ | `T` | `persist` en la sesión actual (implementado en ClienteRepository). |
 | Repository<T, ID> | `buscarPorId(ID id)` | `Optional<T>` | `find` en la sesión actual. |
 | Repository<T, ID> | `buscarTodos()` | `List<T>` | Consulta HQL de todos. |
 | CitaRepository | `buscarPorFecha(LocalDate fecha)` | `List<Cita>` | Citas de un día (HQL parametrizada). |
@@ -81,6 +81,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | H3 importarCliente ✅ | JdbcService | `importarCliente(List<Cliente> clientes)` | `Integer` (insertados) |
 | H4 registrarCita ✅ | JdbcService | `registrarCita(Integer clienteId, Cita cita)` | `Boolean` (false si el cliente no existe) |
 | H5 facturacionPorCliente ✅ | JdbcService | `facturacionPorCliente()` | `List<String>` (una línea por cliente) |
+| H6 guardarClienteConCitas ✅ | HibernateService | `guardarClienteConCitas(Cliente cliente)` | `Cliente` |
 | (provisional) Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | (provisional) Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |
 
