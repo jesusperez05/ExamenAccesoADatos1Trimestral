@@ -60,6 +60,11 @@ public class Main {
                 .build();
         System.out.println("Cita para el cliente 1 registrada: " + jdbcService.registrarCita(1, citaClienteExistente));
         System.out.println("Cita para el cliente 99 registrada: " + jdbcService.registrarCita(99, citaClienteInexistente));
+
+        System.out.println("\n--- H5 facturacionPorCliente ---");
+        for (String linea : jdbcService.facturacionPorCliente()) {
+            System.out.println(linea);
+        }
     }
 
     private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,

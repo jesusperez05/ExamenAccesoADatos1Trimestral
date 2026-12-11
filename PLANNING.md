@@ -80,6 +80,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | H2 generarAgenda ✅ | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `void` |
 | H3 importarCliente ✅ | JdbcService | `importarCliente(List<Cliente> clientes)` | `Integer` (insertados) |
 | H4 registrarCita ✅ | JdbcService | `registrarCita(Integer clienteId, Cita cita)` | `Boolean` (false si el cliente no existe) |
+| H5 facturacionPorCliente ✅ | JdbcService | `facturacionPorCliente()` | `List<String>` (una línea por cliente) |
 | (provisional) Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | (provisional) Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |
 

@@ -13,6 +13,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -97,6 +98,32 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new IllegalStateException("Error al registrar la cita", e);
         }
+    }
+
+    /**
+     * Calcula el importe total facturado por cada cliente, identificado por su id.
+     *
+     * @return una línea por cliente con su id y su total; vacía si no hay citas.
+     * @throws IllegalStateException si falla el acceso a la base de datos.
+     */
+    public List<String> facturacionPorCliente() {
+        List<String> lineas = new ArrayList<>();
+        String sql = """
+                SELECT cliente_id, SUM(importe) AS total
+                FROM cita
+                GROUP BY cliente_id
+                ORDER BY cliente_id
+                """;
+        try (Connection conexion = driverManagerProvider.obtenerConexion();
+             PreparedStatement pst = conexion.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                lineas.add("Cliente " + rs.getInt("cliente_id") + ": " + rs.getBigDecimal("total") + " €");
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Error al calcular la facturación por cliente", e);
+        }
+        return lineas;
     }
 
     private Integer actualizarUltimaCita(Connection conexion, Integer clienteId, LocalDate fecha) throws SQLException {
