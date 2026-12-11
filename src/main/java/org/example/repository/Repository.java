@@ -1,5 +1,7 @@
 package org.example.repository;
 
+import java.util.Optional;
+
 /**
  * Operaciones comunes de acceso a datos para una entidad.
  *
@@ -17,4 +19,12 @@ public interface Repository<T, ID> {
      * @return la entidad guardada, ya con su identificador.
      */
     T guardar(T entidad);
+
+    /**
+     * Busca una entidad por su identificador.
+     *
+     * @param id identificador de la entidad.
+     * @return la entidad encontrada, o vacío si no existe.
+     */
+    Optional<T> buscarPorId(ID id);
 }

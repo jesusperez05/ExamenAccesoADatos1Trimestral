@@ -4,6 +4,7 @@ import org.example.data.DriverManagerProvider;
 import org.example.data.FileManager;
 import org.example.models.Cita;
 import org.example.models.Cliente;
+import org.example.repository.CitaRepository;
 import org.example.repository.ClienteRepository;
 import org.example.services.FicherosService;
 import org.example.services.HibernateService;
@@ -71,7 +72,8 @@ public class Main {
         }
 
         SessionFactory sessionFactory = SessionFactoryProvider.obtenerSessionFactory();
-        HibernateService hibernateService = new HibernateService(sessionFactory, new ClienteRepository(sessionFactory));
+        HibernateService hibernateService = new HibernateService(sessionFactory,
+                new ClienteRepository(sessionFactory), new CitaRepository(sessionFactory));
 
         System.out.println("\n--- H6 guardarClienteConCitas ---");
         Cliente clienteNuevo = Cliente.builder()
@@ -92,6 +94,12 @@ public class Main {
         System.out.println("\n--- H7 buscarFichaCompleta ---");
         mostrarFichaCompleta(hibernateService, 1);
         mostrarFichaCompleta(hibernateService, 99);
+
+        System.out.println("\n--- H8 moverCita ---");
+        System.out.println("Cita 2 movida al cliente 2: " + hibernateService.moverCita(2, 2));
+        mostrarFichaCompleta(hibernateService, 1);
+        mostrarFichaCompleta(hibernateService, 2);
+        System.out.println("Cita 99 movida al cliente 2: " + hibernateService.moverCita(99, 2));
 
         SessionFactoryProvider.cerrar();
     }

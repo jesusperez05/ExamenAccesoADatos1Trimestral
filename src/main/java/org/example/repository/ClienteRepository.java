@@ -27,6 +27,17 @@ public class ClienteRepository implements Repository<Cliente, Integer> {
     }
 
     /**
+     * Busca un cliente por su id.
+     *
+     * @param id id del cliente.
+     * @return el cliente, o vacío si no existe.
+     */
+    @Override
+    public Optional<Cliente> buscarPorId(Integer id) {
+        return Optional.ofNullable(sessionFactory.getCurrentSession().find(Cliente.class, id));
+    }
+
+    /**
      * Busca un cliente por su id cargando también todas sus citas.
      *
      * @param id id del cliente.
