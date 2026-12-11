@@ -57,7 +57,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | SessionFactoryProvider | `cerrar()` | `void` | Cierra la SessionFactory al terminar. |
 | DriverManagerProvider | `obtenerConexion()` | `Connection` | Conexión JDBC con `DB_USER` / `DB_PASSWORD`. |
 | FileManager | `leerTexto(Path ruta)` | `String` | Lee un fichero completo. |
-| FileManager | `escribirTexto(Path ruta, String contenido)` | `void` | Escribe un fichero de texto. |
+| FileManager | `escribirLineas(Path ruta, List<String> lineas)` | `void` | Escribe las líneas en un fichero de texto. |
 
 ### repository
 | Clase | Método | Retorno | Propósito |
@@ -77,7 +77,7 @@ Hibernate ORM 7.4.13.Final, MySQL Connector/J 26.10.0, Jackson Databind 3.2.4 (`
 | Historia | Clase | Método | Retorno |
 |---|---|---|---|
 | H1 leerClientes ✅ | FicherosService | `leerClientes(Path ruta)` | `List<Cliente>` |
-| H2 Agenda del día | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `Integer` (nº de citas) |
+| H2 generarAgenda ✅ | FicherosService | `generarAgenda(List<Cliente> clientes, LocalDate fecha, Path destino)` | `void` |
 | H3 Guardar en BD | HibernateService | `guardarClientes(List<Cliente> clientes)` | `void` |
 | H4 Consultar citas | HibernateService | `consultarCitasDeCliente(String nombre)` | `List<Cita>` |
 | H5 Corregir cita | HibernateService | `corregirImporteCita(Integer idCita, BigDecimal importe)` | `Optional<Cita>` |

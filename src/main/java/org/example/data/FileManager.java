@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 /**
  * Lee y escribe ficheros de texto con la API {@link Files}.
@@ -26,15 +28,15 @@ public class FileManager {
     }
 
     /**
-     * Escribe un texto en un fichero, sustituyendo su contenido si ya existía.
+     * Escribe una lista de líneas en un fichero, sustituyendo su contenido si ya existía.
      *
-     * @param ruta      ruta del fichero.
-     * @param contenido texto a escribir.
+     * @param ruta   ruta del fichero.
+     * @param lineas líneas a escribir.
      * @throws UncheckedIOException si no se puede escribir.
      */
-    public void escribirTexto(Path ruta, String contenido) {
+    public void escribirLineas(Path ruta, List<String> lineas) {
         try {
-            Files.writeString(ruta, contenido);
+            Files.write(ruta, lineas, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo escribir el fichero " + ruta, e);
         }

@@ -40,3 +40,4 @@ build/
 ### Entorno ###
 .idea/
 .env
+agenda_*.txt

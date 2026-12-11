@@ -8,6 +8,7 @@ import org.example.services.JdbcService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -35,5 +36,17 @@ public class Main {
         List<Cliente> clientes = ficherosService.leerClientes(CLIENTES_JSON);
         clientes.forEach(cliente -> System.out.println(cliente + " -> citas: " + cliente.getCitas()));
         System.out.println("Clientes leídos: " + clientes.size());
+
+        System.out.println("\n--- H2 generarAgenda ---");
+        generarYMostrarAgenda(ficherosService, fileManager, clientes, LocalDate.parse("2025-03-25"));
+        generarYMostrarAgenda(ficherosService, fileManager, clientes, LocalDate.parse("2025-03-05"));
+    }
+
+    private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,
+                                              List<Cliente> clientes, LocalDate fecha) {
+        Path destino = Path.of("agenda_" + fecha + ".txt");
+        ficherosService.generarAgenda(clientes, fecha, destino);
+        System.out.println("Generado " + destino + ":");
+        System.out.println(fileManager.leerTexto(destino));
     }
 }
