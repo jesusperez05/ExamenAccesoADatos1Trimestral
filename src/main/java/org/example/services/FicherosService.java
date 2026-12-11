@@ -29,8 +29,18 @@ public class FicherosService {
      */
     public List<Cliente> leerClientes(Path ruta) {
         String json = fileManager.leerTexto(ruta);
-        return objectMapper.readValue(json, new TypeReference<List<Cliente>>() {
+        List<Cliente> clientes = objectMapper.readValue(json, new TypeReference<List<Cliente>>() {
         });
+        enlazarCitas(clientes);
+        return clientes;
+    }
+
+    private void enlazarCitas(List<Cliente> clientes) {
+        for (Cliente cliente : clientes) {
+            for (Cita cita : cliente.getCitas()) {
+                cita.setCliente(cliente);
+            }
+        }
     }
 
     /**

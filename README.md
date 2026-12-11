@@ -116,7 +116,7 @@ src/main/resources
 - **`Cita.cliente`**: `@ManyToOne(fetch = LAZY)` sobre `cliente_id`.
 - **`agregarCita(Cita)`**: mantiene sincronizados los dos lados de la relación.
 - **Relaciones fuera de `toString` y `equals`**: se excluyen para evitar recursión infinita.
-- **Lectura del JSON**: `@JsonManagedReference` / `@JsonBackReference` enlazan cada cita con su cliente al leer el JSON.
+- **Lectura del JSON**: `FicherosService` enlaza cada cita con su cliente después de leer el JSON (método privado `enlazarCitas`).
 
 ## Historias de usuario
 
