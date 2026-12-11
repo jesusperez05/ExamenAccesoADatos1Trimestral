@@ -12,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -65,6 +66,45 @@ public class JdbcService {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Error al importar los clientes", e);
+        }
+    }
+
+    /**
+     * Registra una cita para un cliente existente y actualiza su última cita con la fecha
+     * de la nueva cita. Las dos operaciones se hacen en una transacción: o se guardan las dos o ninguna.
+     *
+     * @param clienteId id del cliente.
+     * @param cita      cita que se registra.
+     * @return {@code true} si se registró; {@code false} si el cliente no existe.
+     * @throws IllegalStateException si falla el acceso a la base de datos.
+     */
+    public Boolean registrarCita(Integer clienteId, Cita cita) {
+        try (Connection conexion = driverManagerProvider.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                Boolean clienteExiste = actualizarUltimaCita(conexion, clienteId, cita.getFecha()) > 0;
+                if (clienteExiste) {
+                    insertarCita(conexion, cita, clienteId);
+                    conexion.commit();
+                } else {
+                    conexion.rollback();
+                }
+                return clienteExiste;
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Error al registrar la cita", e);
+        }
+    }
+
+    private Integer actualizarUltimaCita(Connection conexion, Integer clienteId, LocalDate fecha) throws SQLException {
+        String sql = "UPDATE cliente SET ultima_cita = ? WHERE id = ?";
+        try (PreparedStatement pst = conexion.prepareStatement(sql)) {
+            pst.setObject(1, fecha);
+            pst.setInt(2, clienteId);
+            return pst.executeUpdate();
         }
     }
 

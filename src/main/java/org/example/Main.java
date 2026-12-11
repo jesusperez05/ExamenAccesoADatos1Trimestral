@@ -2,11 +2,13 @@ package org.example;
 
 import org.example.data.DriverManagerProvider;
 import org.example.data.FileManager;
+import org.example.models.Cita;
 import org.example.models.Cliente;
 import org.example.services.FicherosService;
 import org.example.services.JdbcService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -44,6 +46,20 @@ public class Main {
         System.out.println("\n--- H3 importarCliente ---");
         System.out.println("Primera importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
         System.out.println("Segunda importación. Clientes insertados: " + jdbcService.importarCliente(clientes));
+
+        System.out.println("\n--- H4 registrarCita ---");
+        Cita citaClienteExistente = Cita.builder()
+                .fecha(LocalDate.parse("2025-04-10"))
+                .motivo("Cambio de aceite")
+                .importe(new BigDecimal("60.00"))
+                .build();
+        Cita citaClienteInexistente = Cita.builder()
+                .fecha(LocalDate.parse("2025-04-11"))
+                .motivo("Cambio de ruedas")
+                .importe(new BigDecimal("200.00"))
+                .build();
+        System.out.println("Cita para el cliente 1 registrada: " + jdbcService.registrarCita(1, citaClienteExistente));
+        System.out.println("Cita para el cliente 99 registrada: " + jdbcService.registrarCita(99, citaClienteInexistente));
     }
 
     private static void generarYMostrarAgenda(FicherosService ficherosService, FileManager fileManager,
